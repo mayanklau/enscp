@@ -1,0 +1,39 @@
+# Firewall Agent — QLoRA Fine-Tuning Config
+domain: firewall
+base_model: microsoft/Phi-4
+adapter_name: enscp-firewall-v1
+
+# LoRA config (FA-001 through FA-007)
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0
+target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+  - gate_proj
+  - up_proj
+  - down_proj
+
+# Training
+epochs: 3
+batch_size: 2
+grad_accum: 4
+learning_rate: 2.0e-4
+warmup_steps: 20
+max_seq_length: 2048
+eval_split: 0.10
+
+# Data
+min_training_examples: 2500
+eval_gates:
+  rule_audit_recall: 0.90
+  schema_validation_pass: 1.00
+  hallucination_rate: 0.00
+
+# Quantization
+load_in_4bit: true
+bnb_4bit_compute_dtype: bfloat16
+bnb_4bit_quant_type: nf4
+use_nested_quant: true

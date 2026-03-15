@@ -1,0 +1,85 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --color-bg-primary: #ffffff;
+  --color-bg-secondary: #f5f5f4;
+  --color-bg-tertiary: #f0efed;
+  --color-text-primary: #1a1a18;
+  --color-text-secondary: #5f5e5a;
+  --color-text-tertiary: #88878080;
+  --color-border-primary: rgba(0,0,0,0.4);
+  --color-border-secondary: rgba(0,0,0,0.3);
+  --color-border-tertiary: rgba(0,0,0,0.15);
+  --color-bg-info: #e6f1fb;
+  --color-text-info: #185fa5;
+  --color-border-info: rgba(24,95,165,0.4);
+  --color-bg-danger: #fcebeb;
+  --color-text-danger: #a32d2d;
+  --color-bg-success: #eaf3de;
+  --color-text-success: #3b6d11;
+  --color-bg-warning: #faeeda;
+  --color-text-warning: #633806;
+  --color-accent: #E24B4A;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --font-sans: system-ui, -apple-system, sans-serif;
+  --font-mono: 'SF Mono', 'Fira Code', monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg-primary: #1c1c1a;
+    --color-bg-secondary: #252523;
+    --color-bg-tertiary: #141412;
+    --color-text-primary: #f0efed;
+    --color-text-secondary: #b4b2a9;
+    --color-text-tertiary: rgba(180,178,169,0.5);
+    --color-border-primary: rgba(255,255,255,0.4);
+    --color-border-secondary: rgba(255,255,255,0.3);
+    --color-border-tertiary: rgba(255,255,255,0.12);
+    --color-bg-info: #0c447c;
+    --color-text-info: #85b7eb;
+    --color-border-info: rgba(133,183,235,0.4);
+    --color-bg-danger: #501313;
+    --color-text-danger: #f09595;
+    --color-bg-success: #173404;
+    --color-text-success: #97c459;
+    --color-bg-warning: #412402;
+    --color-text-warning: #fac775;
+    --color-accent: #e24b4a;
+  }
+}
+
+html, body, #root {
+  height: 100%;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--color-text-primary);
+  background: var(--color-bg-tertiary);
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font-family: var(--font-sans);
+  cursor: pointer;
+}
+
+textarea, input {
+  font-family: var(--font-sans);
+}
+
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-secondary);
+  border-radius: 2px;
+}

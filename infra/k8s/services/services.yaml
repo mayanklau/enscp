@@ -1,0 +1,81 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: enscp-backend-service
+  namespace: enscp
+spec:
+  selector:
+    app: enscp-backend
+  ports:
+  - protocol: TCP
+    port: 8000
+    targetPort: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: enscp-frontend-service
+  namespace: enscp
+spec:
+  selector:
+    app: enscp-frontend
+  type: LoadBalancer
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ollama-service
+  namespace: enscp
+spec:
+  selector:
+    app: ollama
+  ports:
+  - protocol: TCP
+    port: 11434
+    targetPort: 11434
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: qdrant-service
+  namespace: enscp
+spec:
+  selector:
+    app: qdrant
+  ports:
+  - port: 6333
+    targetPort: 6333
+  - port: 6334
+    targetPort: 6334
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: enscp-ingress
+  namespace: enscp
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  rules:
+  - host: enscp.corp.local
+    http:
+      paths:
+      - path: /api
+        pathType: Prefix
+        backend:
+          service:
+            name: enscp-backend-service
+            port:
+              number: 8000
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: enscp-frontend-service
+            port:
+              number: 80

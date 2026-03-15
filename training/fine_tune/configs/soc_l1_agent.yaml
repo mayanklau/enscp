@@ -1,0 +1,44 @@
+# SOC L1 Agent — QLoRA Fine-Tuning Config
+domain: soc_l1
+base_model: microsoft/Phi-4
+adapter_name: enscp-soc-l1-v1
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0
+epochs: 5
+batch_size: 2
+grad_accum: 4
+learning_rate: 1.5e-4
+warmup_steps: 50
+max_seq_length: 4096
+eval_split: 0.10
+min_training_examples: 5000
+eval_gates:
+  critical_alert_recall: 0.95
+  triage_accuracy: 0.90
+  hallucination_rate: 0.00
+  schema_validation_pass: 1.00
+load_in_4bit: true
+bnb_4bit_compute_dtype: bfloat16
+bnb_4bit_quant_type: nf4
+---
+# Email GW Agent
+domain: email_gateway
+base_model: microsoft/Phi-4
+adapter_name: enscp-email-gw-v1
+lora_r: 16
+lora_alpha: 32
+epochs: 3
+batch_size: 2
+grad_accum: 4
+learning_rate: 2.0e-4
+warmup_steps: 20
+max_seq_length: 2048
+eval_split: 0.10
+min_training_examples: 2000
+eval_gates:
+  phishing_detection_recall: 0.92
+  dmarc_diagnosis_accuracy: 0.90
+  hallucination_rate: 0.00
+load_in_4bit: true
+bnb_4bit_compute_dtype: bfloat16

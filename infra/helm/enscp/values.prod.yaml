@@ -1,0 +1,74 @@
+# ENSCP Helm Chart Values — Production
+replicaCount:
+  backend: 2
+  worker: 4
+  frontend: 2
+
+image:
+  backend:
+    repository: enscp/backend
+    tag: latest
+    pullPolicy: Always
+  frontend:
+    repository: enscp/frontend
+    tag: latest
+    pullPolicy: Always
+
+ingress:
+  enabled: true
+  host: enscp.corp.local
+  tls: true
+  certSecretName: enscp-tls
+
+resources:
+  backend:
+    requests: { memory: "2Gi", cpu: "1000m" }
+    limits:   { memory: "4Gi", cpu: "2000m" }
+  worker:
+    requests: { memory: "1Gi", cpu: "500m" }
+    limits:   { memory: "2Gi", cpu: "1000m" }
+  ollama:
+    requests: { memory: "16Gi", cpu: "4000m" }
+    limits:   { memory: "48Gi", cpu: "8000m" }
+
+persistence:
+  ollamaModels:
+    size: 100Gi
+    storageClass: fast-nvme
+  qdrantData:
+    size: 50Gi
+    storageClass: fast-nvme
+  auditLogs:
+    size: 500Gi
+    storageClass: standard
+
+gpu:
+  enabled: true
+  nodeSelector:
+    nvidia.com/gpu: "true"
+  tolerations:
+  - key: nvidia.com/gpu
+    operator: Exists
+    effect: NoSchedule
+
+autoscaling:
+  backend:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 8
+    targetCPUUtilizationPercentage: 70
+  worker:
+    enabled: true
+    minReplicas: 4
+    maxReplicas: 20
+
+monitoring:
+  prometheus: true
+  grafanaDashboard: true
+
+security:
+  networkPolicy: true
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+  seccompProfile: RuntimeDefault

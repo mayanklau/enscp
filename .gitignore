@@ -1,0 +1,80 @@
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# Node
+node_modules/
+dist/
+.pnp
+.pnp.js
+
+# Model weights (large files)
+*.bin
+*.safetensors
+*.gguf
+*.ggml
+*.pt
+*.pth
+checkpoints/
+models/weights/
+adapters/
+
+# Training data (may contain sensitive org data)
+training/data/raw/
+training/data/processed/
+training/data/org_config_exports/
+
+# Secrets
+*.pem
+*.key
+*.crt
+vault-token
+secrets/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+docker-compose.override.yml
+
+# Terraform
+*.tfstate
+*.tfstate.backup
+.terraform/
+.terraform.lock.hcl
+
+# Logs
+logs/
+*.log
+audit_logs/local/
+
+# MLflow
+mlruns/
+mlartifacts/

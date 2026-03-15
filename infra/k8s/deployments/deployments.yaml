@@ -1,0 +1,155 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: enscp-backend
+  namespace: enscp
+  labels:
+    app: enscp-backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: enscp-backend
+  template:
+    metadata:
+      labels:
+        app: enscp-backend
+    spec:
+      containers:
+      - name: backend
+        image: enscp/backend:latest
+        ports:
+        - containerPort: 8000
+        env:
+        - name: APP_ENV
+          value: "production"
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: enscp-secrets
+              key: database-url
+        - name: REDIS_URL
+          valueFrom:
+            secretKeyRef:
+              name: enscp-secrets
+              key: redis-url
+        - name: OLLAMA_BASE_URL
+          value: "http://ollama-service:11434"
+        - name: QDRANT_HOST
+          value: "qdrant-service"
+        resources:
+          requests:
+            memory: "2Gi"
+            cpu: "1000m"
+          limits:
+            memory: "4Gi"
+            cpu: "2000m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 10
+          periodSeconds: 5
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: enscp-worker
+  namespace: enscp
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: enscp-worker
+  template:
+    metadata:
+      labels:
+        app: enscp-worker
+    spec:
+      containers:
+      - name: worker
+        image: enscp/backend:latest
+        command: ["celery", "-A", "app.workers.celery_app", "worker", "--loglevel=info", "--concurrency=4"]
+        resources:
+          requests:
+            memory: "1Gi"
+            cpu: "500m"
+          limits:
+            memory: "2Gi"
+            cpu: "1000m"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: enscp-frontend
+  namespace: enscp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: enscp-frontend
+  template:
+    metadata:
+      labels:
+        app: enscp-frontend
+    spec:
+      containers:
+      - name: frontend
+        image: enscp/frontend:latest
+        ports:
+        - containerPort: 80
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ollama
+  namespace: enscp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ollama
+  template:
+    metadata:
+      labels:
+        app: ollama
+    spec:
+      containers:
+      - name: ollama
+        image: ollama/ollama:latest
+        ports:
+        - containerPort: 11434
+        resources:
+          requests:
+            memory: "16Gi"
+            cpu: "4000m"
+          limits:
+            memory: "48Gi"
+            cpu: "8000m"
+        volumeMounts:
+        - name: ollama-models
+          mountPath: /root/.ollama
+      volumes:
+      - name: ollama-models
+        persistentVolumeClaim:
+          claimName: ollama-models-pvc
+      # GPU node selector — uncomment for GPU nodes
+      # nodeSelector:
+      #   nvidia.com/gpu: "true"
+      # tolerations:
+      # - key: nvidia.com/gpu
+      #   operator: Exists
+      #   effect: NoSchedule
